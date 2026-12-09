@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>歐洲三個月旅行地圖</title>
+<meta name="description" content="一邊看歐洲三個月旅行心得分享影片，一邊在地圖上跟著提到的城市與景點移動，並查看補充資訊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday travel: warm, clear, the working parts first
+   IDEA a rail pass stamped stop by stop while she talks
+   PICTURE live map of Europe with her route, the stop she is talking about lit up
+   COLOUR white ground, deep Mediterranean blue fields, sun yellow for "now", tomato red for route
+   TYPE Noto Serif TC 900 display + Noto Sans TC text
+   LAYOUT laptop: video | map + stop card, timeline strip below; phone: video, map, card, timeline */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#141821,#eef1f7);--soft:light-dark(#5b6272,#a7b0c2);
+--blue:light-dark(#123c8c,#1a3f86);--blue2:light-dark(#e9eefa,#15223d);--sun:#ffc23d;--red:light-dark(#d9432b,#ff6a4f);
+--line:light-dark(#dfe3ec,#253252);--card:light-dark(#ffffff,#111c31)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--blue);color:#fff;padding:18px max(3vw,16px) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font:900 clamp(26px,3.4vw,40px)/1.1 "Noto Serif TC",serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;opacity:.85;font-size:15px}
+.stats{display:flex;gap:20px;flex-wrap:wrap}
+.stats b{display:block;font:700 22px/1 "Noto Serif TC",serif;color:var(--sun)}
+.stats span{font-size:13px;opacity:.85;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:0;background:var(--blue2)}
+.vid{background:#000;position:relative;aspect-ratio:9/16;max-height:calc(100svh - 120px);width:100%;justify-self:center;align-self:start}
+.vid>div,.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.right{display:grid;grid-template-rows:minmax(300px,1fr) auto;min-height:0}
+#map{min-height:300px;height:100%;background:var(--blue2)}
+.card{background:var(--card);border-top:4px solid var(--sun);padding:18px clamp(16px,2.4vw,28px) 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 28px}
+.card h2{font:900 clamp(24px,2.6vw,32px)/1.1 "Noto Serif TC",serif;margin:0}
+.card .where{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.card .said{margin:0;border-left:3px solid var(--red);padding-left:12px}
+.card h3{font-size:14px;margin:0 0 4px;color:var(--blue)}
+:root[data-theme=dark] .card h3{color:#9fb8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card h3{color:#9fb8ff}}
+.card ul{margin:0 0 10px;padding-left:1.2em}
+.card li{margin:2px 0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.links a:hover{border-color:var(--blue)}
+.idle h2{color:var(--soft)}
+.band{padding:22px max(3vw,16px)}
+.band h2{font:900 24px/1.2 "Noto Serif TC",serif;margin:0 0 12px}
+.stops{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+.stop{flex:none;scroll-snap-align:start;width:168px;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.stop:hover{border-color:var(--blue)}
+.stop:focus-visible,.line:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.stop .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;margin-right:6px}
+.stop b{font-size:16px}
+.stop small{display:block;color:var(--soft);font-size:13px;margin-top:4px;white-space:nowrap}
+.stop.on{background:var(--sun);border-color:var(--sun);color:#141821}
+.stop.on small{color:#3b3420}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.tx{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.line{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;padding:5px 12px;cursor:pointer;border:0;background:none;font:inherit;color:inherit;text-align:left;width:100%}
+.line:hover{background:var(--blue2)}
+.line time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px;padding-top:2px}
+.line.on{background:color-mix(in srgb,var(--sun) 40%,transparent)}
+.setup{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:20px;color:#fff;text-align:center;background:linear-gradient(#123c8c,#0a1f4a)}
+.setup input{font:16px/1.4 inherit;padding:10px 12px;border-radius:8px;border:1px solid #6f86c4;width:100%;max-width:300px;justify-self:center}
+.setup button,.setup label{font:inherit;font-weight:700;background:var(--sun);color:#141821;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:44px;justify-self:center}
+.setup small{opacity:.8;font-size:13px}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--blue);border:2px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font:700 11px/1 "Noto Sans TC",sans-serif}
+.pin.on{background:var(--sun);width:34px;height:34px}
+.pin.on span{color:#141821;font-size:13px}
+.pin.seen{background:var(--red)}
+footer{padding:18px max(3vw,16px) 28px;color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:980px){
+main{grid-template-columns:minmax(220px,40%) minmax(0,1fr)}
+.card{grid-template-columns:minmax(0,1fr)}
+.cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+main{grid-template-columns:minmax(0,1fr)}
+.vid{max-height:68svh;max-width:calc(68svh * 9 / 16)}
+.right{grid-template-rows:300px auto}
+}
+.gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:16px;background:linear-gradient(160deg,#123c8c,#0a1f4a)}
+.gate[hidden]{display:none}
+.gbox{width:min(360px,100%);background:var(--card);color:var(--ink);border-radius:14px;padding:28px 24px;display:grid;gap:8px;box-shadow:0 10px 40px #0005}
+.gbox h1{font-size:26px;color:var(--ink)}
+.gbox p{margin:0;color:var(--soft);font-size:15px}
+.gbox label{font-weight:700;margin-top:10px}
+.gbox input{font:16px/1.4 inherit;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);letter-spacing:.1em}
+.gbox .hint{font-size:14px}
+.gbox button{font:inherit;font-weight:700;background:var(--sun);color:#141821;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;min-height:44px;margin-top:6px}
+.gbox button:disabled{opacity:.6}
+.gbox .err{color:var(--red);min-height:1.4em}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form class="gbox" id="gform">
+    <h1>歐洲三個月，一路說給你聽</h1>
+    <p>這是私人分享，請輸入密碼觀看。</p>
+    <label for="gpw">密碼</label>
+    <input id="gpw" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <p class="hint">提示：教會電話</p>
+    <button type="submit" id="gbtn">進入</button>
+    <p class="err" id="gerr" role="alert"></p>
+  </form>
+</div>
+<header>
+  <div>
+    <h1 id="title">歐洲三個月，一路說給你聽</h1>
+    <p id="sub">影片播放到哪裡，地圖就跟到哪裡。點下方任一站可直接跳到那一段。</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div class="vid" id="vid"><div id="yt"></div></div>
+  <div class="right">
+    <div id="map" aria-label="旅行路線地圖"></div>
+    <section class="card idle" id="card" aria-live="polite">
+      <div><h2>按下播放</h2><p class="where">地圖會跟著她提到的地方移動</p></div>
+      <div></div>
+    </section>
+  </div>
+</main>
+<section class="band">
+  <h2>影片中提到的地方</h2>
+  <div class="stops" id="stops"></div>
+</section>
+<section class="band cols">
+  <div>
+    <h2>逐字稿</h2>
+    <div class="tx" id="tx"></div>
+  </div>
+  <div>
+    <h2>行前補給</h2>
+    <div id="tips"></div>
+  </div>
+</section>
+<footer>字幕由語音辨識自動產生後校對，景點補充資訊為公開資料整理，實際開放時間與票價請以官方為準。地圖資料 © OpenStreetMap 貢獻者。</footer>
+
+<script src="data.enc.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+function boot() {
+const D = window.TRIP, $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s).padStart(2,'0'); };
+
+// ---------- header stats ----------
+const countries = new Set(D.stops.map(s => s.country.split('・')[0]));
+$('#stats').innerHTML = [[D.stops.length,'個提到的地方'],[countries.size,'個國家'],[fmt(D.duration),'影片長度']]
+  .map(([n,l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+
+// ---------- map ----------
+const map = L.map('map', {scrollWheelZoom:false, zoomControl:true}).setView([48, 10], 4);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'
+}).addTo(map);
+const icon = (i, cls) => L.divIcon({className:'', html:`<div class="pin ${cls}"><span>${i+1}</span></div>`, iconSize:[30,30], iconAnchor:[4,30]});
+const markers = D.stops.map((s, i) => L.marker(s.ll, {icon: icon(i,''), title: s.name}).addTo(map)
+  .on('click', () => seek(s.times[0][0])));
+const all = L.latLngBounds(D.stops.map(s => s.ll));
+map.fitBounds(all, {padding:[30,30]});
+
+// ---------- stop strip ----------
+$('#stops').innerHTML = D.stops.map((s, i) =>
+  `<button class="stop" id="st${i}" data-i="${i}"><span class="n">${i+1}</span><b>${esc(s.name)}</b><small>${esc(s.country)} · ${fmt(s.times[0][0])}</small></button>`).join('');
+$('#stops').addEventListener('click', e => { const b = e.target.closest('.stop'); if (b) seek(D.stops[+b.dataset.i].times[0][0]); });
+
+// ---------- tips ----------
+$('#tips').innerHTML = D.tips.map(t => `<h3 style="margin:14px 0 4px;font-size:16px">${esc(t.h)}</h3><p style="margin:0">${esc(t.p)}</p>`).join('');
+
+// ---------- transcript ----------
+$('#tx').innerHTML = D.cues.map((c, i) => `<button class="line" id="cu${i}" data-t="${c[0]}"><time>${fmt(c[0])}</time><span>${esc(c[2])}</span></button>`).join('');
+$('#tx').addEventListener('click', e => { const b = e.target.closest('.line'); if (b) seek(+b.dataset.t); });
+
+// ---------- sync ----------
+let cur = -1, curCue = -1, seen = new Set(), follow = true;
+function inRanges(list, t) {
+  let best = -1, bestStart = -1;
+  list.forEach((s, i) => s.times.forEach(([a, b]) => { if (t >= a && t < b && a > bestStart) { best = i; bestStart = a; } }));
+  return best;
+}
+let curTopic = -1;
+function showTopic(k) {
+  if (k === curTopic) return;
+  curTopic = k;
+  if (k < 0) return;
+  if (cur >= 0) { markers[cur].setIcon(icon(cur, 'seen')); $('#st'+cur).classList.remove('on'); cur = -1; }
+  const t = D.topics[k], c = $('#card');
+  map.flyToBounds(all, {padding: [30, 30], duration: 1.2});
+  c.classList.add('idle');
+  c.innerHTML = `<div><h2>${esc(t.name)}</h2><p class="where">旅途閒聊・這段沒有特定地點</p></div><div><h3>影片裡聊到</h3><p class="said">${esc(t.said)}</p></div>`;
+}
+function showStop(i) {
+  if (i === cur) return;
+  curTopic = -1;
+  if (cur >= 0) { markers[cur].setIcon(icon(cur, 'seen')); $('#st'+cur).classList.remove('on'); }
+  cur = i;
+  const c = $('#card');
+  if (i < 0) return;
+  seen.add(i);
+  const s = D.stops[i];
+  markers[i].setIcon(icon(i, 'on')).setZIndexOffset(1000);
+  const st = $('#st'+i); st.classList.add('on');
+  st.parentElement.scrollTo({left: st.offsetLeft - 16, behavior: 'smooth'});
+  map.flyTo(s.ll, s.zoom || 6, {duration: 1.2});
+  c.classList.remove('idle');
+  const q = encodeURIComponent(s.q || s.name);
+  c.innerHTML = `<div><h2>${esc(s.name)}</h2><p class="where">${esc(s.country)}${s.when ? ' · ' + esc(s.when) : ''}</p>
+    <h3>影片裡聊到</h3><p class="said">${esc(s.said)}</p></div>
+    <div><h3>補充資訊</h3><ul>${s.info.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a>
+    <a href="https://zh.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">維基百科</a></div></div>`;
+}
+function showCue(t) {
+  let lo = 0, hi = D.cues.length - 1, k = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (D.cues[m][0] <= t) { k = m; lo = m + 1; } else hi = m - 1; }
+  if (k === curCue) return;
+  if (curCue >= 0) $('#cu'+curCue).classList.remove('on');
+  curCue = k;
+  if (k < 0) return;
+  const el = $('#cu'+k); el.classList.add('on');
+  if (follow) { const box = $('#tx'); box.scrollTo({top: el.offsetTop - box.clientHeight/3}); }
+}
+$('#tx').addEventListener('wheel', () => { follow = false; clearTimeout(window._f); window._f = setTimeout(() => follow = true, 6000); }, {passive:true});
+function tick(t) { const i = inRanges(D.stops, t); if (i >= 0) showStop(i); else { const k = inRanges(D.topics, t); if (k >= 0) showTopic(k); } showCue(t); }
+
+// ---------- player: YouTube, or a local file for preview ----------
+let player = null;
+function seek(t) { if (player) { player.seek(t); player.play(); } tick(t); }
+function ytId(v) { const m = String(v).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : ''); }
+function startYT(id) {
+  window.onYouTubeIframeAPIReady = () => {
+    const yt = new YT.Player('yt', {videoId: id, playerVars: {playsinline: 1, rel: 0, cc_load_policy: 0}});
+    player = {seek: t => { try { yt.seekTo(t, true); } catch (e) {} }, play: () => { try { yt.playVideo(); } catch (e) {} },
+      time: () => yt.getCurrentTime ? yt.getCurrentTime() : 0};
+    // Follow the video only while it plays, so clicks on the map or transcript hold when paused.
+    setInterval(() => { if (yt.getPlayerState && yt.getPlayerState() === 1) tick(player.time()); }, 400);
+  };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+}
+function startFile(file) {
+  const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = URL.createObjectURL(file);
+  $('#vid').replaceChildren(v);
+  player = {seek: t => { v.currentTime = t; }, play: () => v.play().catch(() => {}), time: () => v.currentTime};
+  v.addEventListener('timeupdate', () => tick(v.currentTime));
+}
+const params = new URLSearchParams(location.search);
+let saved = ''; try { saved = localStorage.getItem('trip-yt') || ''; } catch (e) {}
+const id = ytId(params.get('v') || D.youtube || saved);
+if (id) startYT(id);
+else {
+  $('#yt').outerHTML = `<form class="setup" id="setup"><b style="font-size:20px">影片尚未設定</b>
+    <input id="yurl" placeholder="貼上 YouTube 影片連結" autocomplete="off"><button type="submit">載入 YouTube 影片</button>
+    <small>或先用本機影片檔預覽</small><label>選擇影片檔<input type="file" accept="video/*" id="vf" hidden></label></form>`;
+  $('#setup').addEventListener('submit', e => { e.preventDefault(); const v = ytId($('#yurl').value.trim()); if (!v) return;
+    try { localStorage.setItem('trip-yt', v); } catch (e) {} $('#setup').outerHTML = '<div id="yt"></div>'; startYT(v); });
+  $('#vf').addEventListener('change', e => e.target.files[0] && startFile(e.target.files[0]));
+}
+}
+{
+// Password gate: the trip data is AES-GCM encrypted; the password derives the key (PBKDF2-SHA256).
+const E = window.TRIP_ENC, gate = document.getElementById('gate'), form = document.getElementById('gform');
+const pw = document.getElementById('gpw'), err = document.getElementById('gerr'), btn = document.getElementById('gbtn');
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function unlock(p) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(E.salt), iterations: E.iter, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(E.iv)}, key, b64(E.ct));
+  window.TRIP = JSON.parse(new TextDecoder().decode(plain));
+  gate.hidden = true;
+  boot();
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  btn.disabled = true; err.textContent = '';
+  try { await unlock(pw.value.trim()); try { localStorage.setItem('trip-pw', pw.value.trim()); } catch (_) {} }
+  catch (_) { err.textContent = '密碼不正確，請再試一次。'; pw.select(); }
+  btn.disabled = false;
+});
+let remembered = ''; try { remembered = localStorage.getItem('trip-pw') || ''; } catch (_) {}
+if (remembered) unlock(remembered).catch(() => { try { localStorage.removeItem('trip-pw'); } catch (_) {} pw.focus(); });
+else pw.focus();
+}
+</script>
+</body>
+</html>
